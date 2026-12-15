@@ -35,13 +35,45 @@ main{max-width:760px;margin:0 auto;padding:14px 14px 40px}
 .card p{margin:4px 0 0;color:var(--soft);font-size:14.5px}
 .empty{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;color:var(--soft)}
 #mapat{height:0}
+#near{margin:16px 0 22px;scroll-margin-top:90px}
+.nalert{display:flex;align-items:center;gap:12px;width:100%;margin:2px 0 12px;padding:14px 16px;border:0;border-radius:14px;background:#c81e1e;color:#fff;font:800 19px/1.3 system-ui,sans-serif;text-align:left;cursor:pointer}
+.nalert .go{margin-left:auto;flex:none;font:700 15px/1.2 system-ui,sans-serif;background:#fff;color:#a11212;border-radius:999px;padding:9px 14px}
+.nh{margin:0 0 4px;font:800 23px/1.2 system-ui,sans-serif}
+.nhelp{margin:0 0 12px;font-size:17px;color:var(--ink)}
+.nj{background:var(--card);border:2.5px solid #c81e1e;border-radius:18px;margin:0 0 16px;overflow:hidden}
+.nj .top{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;background:#c81e1e;color:#fff;padding:10px 16px;font:800 18px/1.3 system-ui,sans-serif}
+.nj .top span:last-child{font-weight:600;font-size:16px}
+.nj.sent{border-color:#b45309}.nj.sent .top{background:#b45309}
+.nj .in{padding:14px 16px 16px}
+.nj .k{display:block;font:700 14px/1.3 system-ui,sans-serif;color:var(--soft)}
+.nj .ad{margin:0 0 10px;font:800 22px/1.25 system-ui,sans-serif}
+.nj .co{margin:0 0 14px;font:600 17px/1.35 system-ui,sans-serif}
+.nj .q{margin:0 0 8px;padding-top:13px;border-top:1.5px solid var(--line);font:800 19px/1.3 system-ui,sans-serif}
+.nt{display:grid;grid-template-columns:44px 1fr auto;gap:2px 12px;align-items:center;padding:10px 12px;border-radius:13px;background:var(--bg);margin:0 0 8px}
+.nt .no{grid-row:span 2;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#0b1f4b;color:#fff;font:800 22px/1 system-ui,sans-serif}
+.nt b{font:800 20px/1.25 system-ui,sans-serif}.nt .mi{font:800 18px/1.25 system-ui,sans-serif;white-space:nowrap}
+.nt .s{grid-column:2/-1;font:700 16px/1.35 system-ui,sans-serif}
+.s.free{color:light-dark(#0f7a36,#4ade80)}.s.busy{color:light-dark(#a84a04,#fbbf24)}.s.ask{color:var(--soft)}
+.nj .no2{margin:10px 0 14px;font-size:17px}
+.nj button.saw{width:100%;min-height:54px;border:0;border-radius:14px;background:#0f7a36;color:#fff;font:800 19px/1.2 system-ui,sans-serif;cursor:pointer}
+.nk{display:flex;gap:10px;align-items:baseline;background:var(--card);border:1.5px solid var(--line);border-left:6px solid #0f7a36;border-radius:13px;padding:11px 14px;margin:0 0 8px;font-size:17px}
+.nk p{margin:0}.nk b{font-weight:800}
+.nsub{margin:20px 0 8px;font:800 18px/1.3 system-ui,sans-serif}
+.nj.seen{border-color:var(--line)}.nj.seen .top{background:#33415c}
+.nj .flag{margin:0 0 12px;padding:10px 12px;border-radius:11px;background:light-dark(#fff3d6,#3b2c07);font:700 17px/1.35 system-ui,sans-serif}
+.snd{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:12px 16px;border:2px solid #0b1f4b;border-radius:14px;background:var(--card);color:var(--ink);font:800 17px/1.3 system-ui,sans-serif;text-align:left;cursor:pointer}
+.snd .go{margin-left:auto;flex:none;background:#0b1f4b;color:#fff;border-radius:999px;padding:9px 14px;font:700 15px/1.2 system-ui,sans-serif}
+.nold{margin:0 0 12px;padding:14px 16px;border-radius:14px;background:#7a1212;color:#fff;font:800 18px/1.35 system-ui,sans-serif}
+.nalert:focus-visible,.snd:focus-visible,.nj button:focus-visible{outline:3px solid #f7b500;outline-offset:3px}
 </style>
 </head>
 <body>
 <header><div class="in"><span class="tag">LINE 2</span><div><h1>Techs Live Locations</h1><div class="st"><i class="dot" id="dot"></i><span id="st">Loading…</span></div></div></div></header>
 <main>
+<div id="nalert"></div>
 <div id="stats"></div>
 <div id="mapat"></div>
+<div id="near"></div>
 <div id="list"><div class="empty">Loading…</div></div>
 </main>
 <script>
@@ -53,7 +85,7 @@ main{max-width:760px;margin:0 auto;padding:14px 14px 40px}
  function pull(){if(!KEY)return;fetch("https://script.google.com/macros/s/AKfycbzkhb37VYG4zRhjyBmH5FcUrzmcNuEZhjjtp8BH17rk4VU7vkQSclQDjxdztLTLNmfy/exec"+'?f=json&k='+encodeURIComponent(KEY)+'&t='+Date.now(),{credentials:'omit',cache:'no-store'})
   .then(r=>r.json()).then(r=>{if(!r||r.error){if(r&&r.error==='bad link')bad();return}last=r;for(const p in subs)for(const f of subs[p])try{f(snap(p))}catch(e){}}).catch(()=>{})}
  window.claude={use:async n=>n!=='db'?null:{doc:p=>({onSnapshot:(f)=>{(subs[p]=subs[p]||[]).push(f);if(last)setTimeout(()=>f(snap(p)),0);return()=>{}}})}};
- pull();setInterval(pull,60000);
+ pull();setInterval(pull,20000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 })();
 </script>
@@ -318,6 +350,50 @@ window.QTM_jobs=loadJobs;
 let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;paint()})}).observe(document.body,{childList:true,subtree:true});
 addEventListener('hashchange',()=>{for(const k in maps)maps[k].I.sel='';paint()});addEventListener('resize',()=>{for(const k in maps)maps[k].draw()});setInterval(()=>{for(const k in maps)maps[k].draw();paint()},60000);paint();
 }
+
+</script>
+<script>
+/* "Jobs that need a tech" under the map, with the 3 nearest techs (Yasseen 12-15). Dispatcher links only. The lists come from the laptop (nearpage.mjs)
+   inside the jobs data, as one entry without an id: {line, at, label: JSON}. Nothing here sends anything. */
+(function(){const $=i=>document.getElementById(i),e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const ST={free:['free','Free now'],job:['busy','On a job now. Ask him when he will finish.'],busy:['busy','Busy now. Ask him first.'],ask:['ask','Not sure if he is free. Ask him first.'],quiet:['ask','No text from him today. Ask him first.'],off:['ask','He may be off now. Ask him first.']};
+ let N=null,at=0,first=true,ac=null;const seen=new Set(),rung=new Map(),title=document.title;try{JSON.parse(localStorage.getItem('nseen')||'[]').forEach(x=>seen.add(x))}catch(x){}
+ const key=j=>j.id+'@'+j.at,tm=t=>new Date(t).toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'});
+ const where=j=>j.addr?j.addr+' '+j.zip:(j.town?j.town+' ':'')+'zip code '+j.zip;
+ function card(j){const s=seen.has(key(j)),n=j.list.length,fl=[];
+  if(j.fl)fl.push('This is a Florida job. Send it to Line 1.');if(j.key)fl.push('CAR KEY JOB. Only techs who make car keys are shown.');if(j.ooa)fl.push('This job is far, outside our normal area.');if(j.spam)fl.push('This may be spam. Check it first.');
+  return '<div class="nj'+(j.st==='sent'?' sent':'')+(s?' seen':'')+'"><div class="top"><span>'+(j.st==='sent'?'WAITING: no answer yet':'NEW JOB: no tech yet')+'</span><span>Came at '+e(tm(j.at))+'</span></div><div class="in">'+
+   '<span class="k">Job address</span><p class="ad">'+e(where(j))+'</p>'+(j.co||j.tk?'<p class="co">'+(j.co?'Company: '+e(j.co):'')+(j.co&&j.tk?'<br>':'')+(j.tk?'Ticket: '+e(j.tk):'')+'</p>':'')+
+   (j.st==='sent'?'<p class="flag">Sent to '+e(j.to||'a tech')+(j.toAt?' at '+e(j.toAt):'')+'. He did not say yes yet.</p>':'')+fl.map(x=>'<p class="flag">'+x+'</p>').join('')+
+   (n?'<p class="q">'+(n>1?'Who to send? Ask number 1 first.':'Who to send? Only 1 tech is near.')+'</p>'+j.list.map((t,i)=>{const x=ST[t.s]||ST.ask;return '<div class="nt"><span class="no">'+(i+1)+'</span><b>'+e(t.n)+'</b><span class="mi">'+(+t.m)+' min away</span><span class="s '+x[0]+'">'+x[1]+'</span></div>'}).join('')+
+    '<p class="no2">'+(n>1?'If number 1 says no, ask number 2.'+(n>2?' Then ask number 3.':''):'If he says no, text Ziyad, Abed or Moe.')+'</p>':'<p class="q">No tech is near this job.</p><p class="no2">Text Ziyad, Abed or Moe.</p>')+
+   (j.back&&j.back.length?'<p class="no2">You can also ask: '+e(j.back.join(' or '))+'.</p>':'')+
+   (s?'':'<button class="saw" type="button" data-saw="'+e(key(j))+'">I saw this job</button>')+'</div></div>'}
+ const old=()=>at&&Date.now()-at>5*60e3;
+ function place(){const n=$('near'),q=document.querySelector('.qmap');if(n&&q&&n.previousElementSibling!==q)q.after(n)}
+ let html='',ahtml='';
+ function render(){place();const n=$('near'),a=$('nalert');if(!n||!a)return;const L=N||[],fresh=L.filter(j=>!seen.has(key(j))),on=ac&&ac.state==='running';
+  const ah=(old()||(N===null&&!first)?'<div class="nold" role="alert">New jobs are not updating on this page'+(at?' since '+e(tm(at)):'')+'. Text Ziyad, Abed or Moe.</div>':'')+
+   (L.length?'<button class="nalert" type="button" data-go="1"><span>'+L.length+(L.length>1?' jobs need a tech':' job needs a tech')+'</span><span class="go">Show me</span></button>':'')+
+   (on?'':'<button class="snd" type="button" data-snd="1"><span>The sound is off. You will not hear new jobs.</span><span class="go">Turn on</span></button>');
+  if(ah!==ahtml){ahtml=ah;a.innerHTML=ah}
+  const h=N===null?'':'<h2 class="nh">Jobs that need a tech</h2><p class="nhelp">'+(L.length?'Number 1 is the closest tech. The minutes are about how long his drive is.':'No job needs a tech right now.')+'</p>'+L.map(card).join('');
+  if(h!==html){html=h;n.innerHTML=h}
+  document.title=fresh.length?'('+fresh.length+') NEW JOB · '+title:title}
+ function beep(){if(!ac||ac.state!=='running')return;const t0=ac.currentTime;[880,1175,880,1175].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=t0+i*0.22;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.6,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+0.22)})}
+ // rings when a job comes, then every 30 s until "I saw this job" is pressed, 5 times at most
+ function ring(){let go=false;for(const j of N||[]){const k=key(j);if(seen.has(k))continue;const r=rung.get(k)||{n:0,at:0};if(r.n>=5||Date.now()-r.at<28e3)continue;r.n++;r.at=Date.now();rung.set(k,r);go=true;
+   if(r.n===1&&window.Notification&&Notification.permission==='granted')try{new Notification('NEW JOB: no tech yet',{body:where(j)+(j.list[0]?'\nClosest: '+j.list[0].n+', '+j.list[0].m+' min':''),tag:k})}catch(x){}}
+  if(go)beep()}
+ function feed(d){first=false;if(d){const x=((d&&d.jobs)||[]).find(j=>j&&!j.id&&j.label&&+j.line===LINE);if(x)try{const L=JSON.parse(x.label);if(Array.isArray(L)){N=L.filter(j=>j&&Array.isArray(j.list));at=+x.at||0}}catch(y){}}render();if(!old())ring()}
+ window.NEAR_feed=feed;
+ document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-saw],[data-go],[data-snd]');if(!t)return;
+  if(t.dataset.saw){seen.add(t.dataset.saw);try{localStorage.setItem('nseen',JSON.stringify([...seen].slice(-200)))}catch(x){}render();return}
+  if(t.dataset.go){const n=$('near');if(n)n.scrollIntoView({block:'start',behavior:'smooth'});return}
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume().then(()=>{beep();render()})}catch(x){}
+  try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(x){}});
+ setInterval(()=>{render();if(!old())ring()},5000);setTimeout(()=>{first=false;render()},90e3);
+ (async()=>{let db=null;try{db=await claude.use('db')}catch(x){}if(db)db.doc('d/jobs').onSnapshot(sn=>feed(sn.exists?sn.data():null),()=>{})})();render()})();
 
 </script>
 </body>
